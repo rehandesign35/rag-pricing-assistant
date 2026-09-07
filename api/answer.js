@@ -25,22 +25,15 @@ function parseResponse(responseText) {
 }
 
 async function answerQuestion(question) {
-  console.log(
-    'SYSTEM PROMPT:',
-    [
-      'You answer only using the provided context.',
-      'Do not use outside knowledge.',
-      'Every factual claim must be followed immediately by a citation in the exact format [source: filename.md].',
-      `If the retrieved context does not contain enough information to answer confidently and accurately, respond with exactly this string and nothing else: "${REFUSAL_STRING}"`,
-    ].join(' '),
-  );
-
   const retrievedChunks = await retrieveChunks(question, 5);
   const context = retrievedChunks.map((chunk) => chunk.content).join('\n\n');
+  const sourceDocs = [...new Set(retrievedChunks.map((chunk) => chunk.source_doc))];
+  const sourceList = sourceDocs.length > 0 ? sourceDocs.join(', ') : 'none';
   const systemPrompt = [
     'You answer only using the provided context.',
     'Do not use outside knowledge.',
-    'Every factual claim must be followed immediately by a citation in the exact format [source: filename.md].',
+    'Every factual claim must be followed immediately by a citation using the actual source document filename from the context, in the format [source: filename.md].',
+    `Available source documents for this query are: ${sourceList}. You must cite one of these actual filenames, never use placeholder names.`,
     `If the retrieved context does not contain enough information to answer confidently and accurately, respond with exactly this string and nothing else: "${REFUSAL_STRING}"`,
   ].join(' ');
   const userPrompt = `Context:\n${context}\n\nQuestion: ${question}`;

@@ -70,6 +70,7 @@ async function main() {
   const evalPath = path.join(__dirname, 'eval-set.json');
   const outputPath = path.join(__dirname, '..', 'docs', 'eval-results.md');
   const stageLabel = process.argv[2] || 'After Table Handling';
+  const forceFresh = process.argv.includes('--force-fresh');
   const raw = await fs.readFile(evalPath, 'utf8');
   const data = JSON.parse(raw);
   const questions = data.questions || [];
@@ -188,7 +189,21 @@ async function main() {
 
   const summary = summaryLines.join('\n');
   await fs.mkdir(path.dirname(outputPath), { recursive: true });
-  await fs.writeFile(outputPath, `${summary}\n`, 'utf8');
+
+  let existingContent = '';
+  try {
+    existingContent = await fs.readFile(outputPath, 'utf8');
+  } catch {
+    // File doesn't exist yet — that's fine
+  }
+
+  const newBlock = `\n${summary}\n`;
+
+  if (forceFresh || !existingContent.trim()) {
+    await fs.writeFile(outputPath, `${summary}\n`, 'utf8');
+  } else {
+    await fs.appendFile(outputPath, newBlock, 'utf8');
+  }
 
   console.log(summary);
 }
