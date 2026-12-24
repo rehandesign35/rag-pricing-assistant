@@ -87,8 +87,15 @@ async function handler(req, res) {
       citedSources: result.citedSources,
     });
   } catch (error) {
-    console.error('query handler error:', error);
+    console.error('query handler error:', { status: error.status, code: error.code });
     if (!res.headersSent) {
+      if (error.status === 429) {
+        res.status(503).json({
+          error: 'provider_unavailable',
+          message: 'The pricing assistant has reached its model quota. Try again later.',
+        });
+        return;
+      }
       res.status(500).json({ error: 'internal_error' });
     }
   }

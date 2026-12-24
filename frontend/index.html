@@ -532,7 +532,7 @@
           <aside class="card hero-note fade-in" aria-label="Status">
             <div class="hero-note-title">Live rules</div>
             <div class="stat-grid">
-              <div class="stat"><span>Response mode</span><strong>Hybrid retrieval</strong></div>
+              <div class="stat"><span>Response mode</span><strong>Document-grounded</strong></div>
               <div class="stat"><span>Output</span><strong>Answer, refusal, citations</strong></div>
               <div class="stat"><span>Limit</span><strong>5 requests / 60 seconds</strong></div>
             </div>
@@ -544,7 +544,7 @@
             <div class="panel-head">
               <div class="panel-title">
                 <strong>Chat</strong>
-                <span>Inline citations appear below each answer as source pills.</span>
+                <span>Sources appear below each answer. Use demo questions and leave out personal information.</span>
               </div>
               <div class="panel-pill">
                 <span class="status-dot"></span>
@@ -692,7 +692,7 @@
           if (!response.ok) {
             addMessage({
               role: 'assistant',
-              text: payload.error || 'Something went wrong while answering that question.',
+              text: payload.message || 'Something went wrong while answering that question.',
               type: 'error',
             });
             return;

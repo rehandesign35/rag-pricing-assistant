@@ -1,4 +1,9 @@
 {
+  "functions": {
+    "api/query.js": {
+      "includeFiles": "data/source-docs/*.md"
+    }
+  },
   "rewrites": [
     {
       "source": "/",
