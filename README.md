@@ -2,6 +2,20 @@
 
 This project answers solar pricing questions from the supplied source documents using hybrid retrieval. Answers include source citations or a documented refusal when the retrieved material is insufficient.
 
+## Evaluation results
+
+On September 7, 2026, **29 of 29 citations passed** in a 40-question evaluation. The first run failed all 28 citation checks because the model copied an example filename from the prompt. Supplying the actual filenames fixed that failure in the follow-up run.
+
+| Metric | August 28, 2026 | September 7, 2026 |
+| --- | ---: | ---: |
+| Citation accuracy | 0/28 (0%) | 29/29 (100%) |
+| Retrieval recall at 5 | 28/30 (93.3%) | 29/30 (96.7%) |
+| Exact lookup accuracy | 14/15 (93.3%) | 14/15 (93.3%) |
+| Synthesis accuracy | 11/15 (73.3%) | 12/15 (80%) |
+| Refusal recall | 9/10 (90%) | 9/10 (90%) |
+
+The citation score measures whether the assistant cited the right files. Answer accuracy is scored separately. These figures describe the [two recorded runs](docs/eval-results.md). The [live demo](https://rag-pricing-assistant.vercel.app/) may use a different model.
+
 ## Verification
 
 Run the citation checker with:
@@ -16,6 +30,4 @@ The full evaluation uses the configured live OpenAI and Supabase services:
 npm run eval:hybrid
 ```
 
-Fresh results are written to [docs/eval-results.md](docs/eval-results.md). Each run records its timestamp, Git commit, and deployment provenance. The current clean run should be compared with the previously reported hybrid numbers of 93.3% recall@5, 73.3% synthesis accuracy, and 0.0% citation accuracy.
-
-The clean run was measured after a new production deployment and compared with the prior production deployment. Retrieval quality and citation accuracy showed no meaningful change: recall@5 remains 93.3%, and citation accuracy remains 0.0% (0/28). The citation checker itself is covered by three unit cases, but the deployed model still emits no matching citations in this eval.
+The evaluation writes to [docs/eval-results.md](docs/eval-results.md). Review the changes before committing a new run so the historical comparison stays available.
